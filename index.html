@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akbar's Network Scalability & Security Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Outfit:wght@300..900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        display: ['Bricolage Grotesque', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #0f172a, #020617);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-input {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+        }
+
+        .glass-input:focus {
+            border-color: #38bdf8;
+            outline: none;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Floating Gradient Blobs */
+        .blob-orange {
+            position: absolute;
+            background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: 0;
+        }
+
+        .blob-cyan {
+            position: absolute;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: 0;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .float-animation {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Pulsing ring for load balancing */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .pulse-active {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="relative py-8 px-4 md:px-8">
+
+    <!-- Decorative Animated Background Blobs -->
+    <div class="blob-orange w-[500px] h-[500px] -top-40 -left-20"></div>
+    <div class="blob-cyan w-[600px] h-[600px] top-[40%] -right-40"></div>
+    <div class="blob-orange w-[400px] h-[400px] -bottom-20 left-[20%]"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row items-center justify-between mb-8 gap-4 pb-6 border-b border-slate-800">
+            <div class="flex items-center gap-4">
+                <!-- SVG Fox Mascot (Logo) -->
+                <div class="w-16 h-16 float-animation bg-gradient-to-tr from-orange-500 to-amber-400 p-2 rounded-2xl shadow-lg flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="w-12 h-12 fill-slate-900">
+                        <!-- Fox face outline -->
+                        <polygon points="50,90 10,40 90,40" />
+                        <!-- Fox ears -->
+                        <polygon points="10,40 15,10 40,35" />
+                        <polygon points="90,40 85,10 60,35" />
+                        <!-- Fox inner ear detail -->
+                        <polygon points="15,35 18,18 32,32" class="fill-orange-200" />
+                        <polygon points="85,35 82,18 68,32" class="fill-orange-200" />
+                        <!-- Nose tip -->
+                        <polygon points="50,90 44,83 56,83" class="fill-slate-950" />
+                        <!-- Eyes -->
+                        <circle cx="35" cy="50" r="5" class="fill-slate-950" />
+                        <circle cx="65" cy="50" r="5" class="fill-slate-950" />
+                        <ellipse cx="37" cy="48" rx="1.5" ry="2" class="fill-white" />
+                        <ellipse cx="67" cy="48" rx="1.5" ry="2" class="fill-white" />
+                        <!-- Cheeks white fur -->
+                        <polygon points="10,40 30,50 15,60" class="fill-white opacity-90" />
+                        <polygon points="90,40 70,50 85,60" class="fill-white opacity-90" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-orange-400 via-amber-300 to-sky-400 bg-clip-text text-transparent">
+                        Akbar's Cyber Sandbox
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-400">Play, Test, and Conquer Network Scalability & Security!</p>
+                </div>
+            </div>
+            
+            <!-- Presentation Reference & Quick Switchers -->
+            <div class="flex gap-2">
+                <button onclick="switchTab('simulation')" id="btn-tab-sim" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                    <i class="fa-solid fa-gamepad mr-2"></i>Traffic Simulator
+                </button>
+                <button onclick="switchTab('quiz')" id="btn-tab-quiz" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 bg-slate-800 text-slate-400 border border-transparent hover:border-slate-700 hover:text-white">
+                    <i class="fa-solid fa-circle-question mr-2"></i>Architect Quiz
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Fox Mascot Dialog/Tip Bar -->
+        <div id="fox-helper" class="glass-panel rounded-2xl p-4 mb-8 flex items-start gap-4 border border-orange-500/20 shadow-[0_0_15px_rgba(249,115,22,0.05)]">
+            <div class="w-12 h-12 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center relative overflow-hidden">
+                <!-- Mascot icon inside dialog -->
+                <svg viewBox="0 0 100 100" class="w-9 h-9 fill-orange-500">
+                    <polygon points="50,90 10,40 90,40" />
+                    <polygon points="10,40 15,10 40,35" />
+                    <polygon points="90,40 85,10 60,35" />
+                    <polygon points="50,90 44,83 56,83" class="fill-slate-950" />
+                    <circle cx="35" cy="50" r="5" class="fill-slate-950" />
+                    <circle cx="65" cy="50" r="5" class="fill-slate-950" />
+                    <polygon points="10,40 30,50 15,60" class="fill-white" />
+                    <polygon points="90,40 70,50 85,60" class="fill-white" />
+                </svg>
+                <!-- Interactive green dot -->
+                <span class="absolute top-1 right-1 w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span>
+            </div>
+            <div class="flex-grow">
+                <h4 class="text-xs font-bold text-orange-400 uppercase tracking-wider">Fox Manager Akbar says:</h4>
+                <p id="fox-dialog-text" class="text-sm md:text-base text-slate-200 mt-0.5">
+                    Welcome to the control room! Toggle between the Traffic Simulator to test out Vertical & Horizontal scaling, or take the final Exam!
+                </p>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT 1: TRAFFIC SIMULATOR -->
+        <div id="section-simulation" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Controller Panel (Left side) -->
+                <div class="lg:col-span-4 glass-panel rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full">
+                            Interactive Sandbox
+                        </span>
+                        <h2 class="font-display text-2xl font-bold mt-4 mb-2">Simulate Server Load</h2>
+                        <p class="text-sm text-slate-400 mb-6">See how your design reacts when hundreds of users log into your system at the exact same time!</p>
+                        
+                        <!-- Scaling Method Selector -->
+                        <div class="space-y-4 mb-6">
+                            <label class="block text-sm font-semibold text-slate-300">Choose Upgrade Type:</label>
+                            
+                            <button onclick="setScalingType('vertical')" id="opt-vert" class="w-full text-left p-4 rounded-2xl border transition-all duration-300 flex items-start gap-3 bg-slate-800/60 border-orange-500/40 text-orange-200">
+                                <div class="w-10 h-10 shrink-0 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center text-lg font-bold">
+                                    <i class="fa-solid fa-arrow-up-long"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm">Vertical Scaling</h4>
+                                    <p class="text-xs text-slate-400 mt-1">Upgrade existing machinery. Upgrades RAM, CPU, Storage on 1 server.</p>
+                                </div>
+                            </button>
+
+                            <button onclick="setScalingType('horizontal')" id="opt-horiz" class="w-full text-left p-4 rounded-2xl border transition-all duration-300 flex items-start gap-3 bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-400">
+                                <div class="w-10 h-10 shrink-0 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-lg font-bold">
+                                    <i class="fa-solid fa-arrows-left-right"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm">Horizontal Scaling</h4>
+                                    <p class="text-xs text-slate-400 mt-1">Spin up identical server twins in a cluster to divide work.</p>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Interactive Sliders / Action Controls -->
+                        <div class="space-y-6">
+                            <!-- Slider 1: Speed Upgradability -->
+                            <div id="vert-controls" class="space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-300">Server Power:</span>
+                                    <span id="vert-power-val" class="font-bold text-orange-400">Normal (Single Server)</span>
+                                </div>
+                                <input id="vert-power-slider" type="range" min="1" max="4" value="1" oninput="handleVerticalSlider(this.value)" class="w-full accent-orange-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+                                <p class="text-[11px] text-slate-500 mt-1 italic">Adding RAM/CPU increases processing limits, but watch out for the hardware physical ceiling!</p>
+                            </div>
+
+                            <div id="horiz-controls" class="space-y-2 hidden">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-300">Number of Servers (Nodes):</span>
+                                    <span id="horiz-node-val" class="font-bold text-sky-400">1 Server</span>
+                                </div>
+                                <input id="horiz-node-slider" type="range" min="1" max="4" value="1" oninput="handleHorizontalSlider(this.value)" class="w-full accent-sky-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+                                <p class="text-[11px] text-slate-500 mt-1 italic">Load balancer dynamically routes users to less occupied nodes to maximize speed.</p>
+                            </div>
+
+                            <!-- Traffic intensity simulator button -->
+                            <div class="pt-4 border-t border-slate-800/80">
+                                <label class="block text-sm font-semibold text-slate-300 mb-2">Simulated User Traffic:</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button onclick="triggerTraffic('low')" class="btn-traffic py-2 px-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold transition-all duration-300 hover:bg-emerald-500/30">
+                                        <i class="fa-solid fa-user mr-1"></i>Low
+                                    </button>
+                                    <button onclick="triggerTraffic('med')" class="btn-traffic py-2 px-3 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-400 text-xs font-bold transition-all duration-300 hover:bg-amber-500/30">
+                                        <i class="fa-solid fa-users mr-1"></i>Spike
+                                    </button>
+                                    <button onclick="triggerTraffic('high')" class="btn-traffic py-2 px-3 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-bold transition-all duration-300 hover:bg-rose-500/30">
+                                        <i class="fa-solid fa-users-burst mr-1"></i>Crash Load
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reset System & Interactive Stats -->
+                    <div class="mt-8 pt-6 border-t border-slate-800 flex justify-between items-center text-sm text-slate-400">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span>Server Status: <strong id="server-status-indicator" class="text-emerald-400">Healthy</strong></span>
+                        </div>
+                        <button onclick="resetSimulator()" class="text-slate-500 hover:text-white transition-all duration-200">
+                            <i class="fa-solid fa-rotate-left mr-1"></i>Reset System
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Simulation Visualizer Panel (Right side) -->
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-6 relative overflow-hidden min-h-[500px] flex flex-col justify-between">
+                    <!-- Dashboard Indicators header -->
+                    <div class="grid grid-cols-3 gap-4 mb-4 z-10 relative">
+                        <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-800 text-center">
+                            <p class="text-xs text-slate-400">Total Requests</p>
+                            <p id="stat-requests" class="text-lg font-bold font-display text-slate-100">0 req/s</p>
+                        </div>
+                        <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-800 text-center">
+                            <p class="text-xs text-slate-400">CPU Utility</p>
+                            <p id="stat-cpu" class="text-lg font-bold font-display text-emerald-400">0%</p>
+                        </div>
+                        <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-800 text-center">
+                            <p class="text-xs text-slate-400">Packet Loss</p>
+                            <p id="stat-loss" class="text-lg font-bold font-display text-emerald-400">0%</p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Live Canvas / Elements rendering area -->
+                    <div class="relative flex-grow flex items-center justify-center my-4 h-[340px] border border-slate-800/40 rounded-2xl bg-slate-950/40">
+                        
+                        <!-- Client Gate (Spawn point for simulated request packets) -->
+                        <div class="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 z-10">
+                            <div class="w-12 h-12 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.15)]">
+                                <i class="fa-solid fa-network-wired text-lg"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-sky-400 uppercase tracking-wider">Clients</span>
+                        </div>
+
+                        <!-- Load Balancer "The Traffic Cop" (only visible/engaged in horizontal scaling mode) -->
+                        <div id="sim-load-balancer" class="absolute left-[30%] top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 opacity-20 transition-all duration-500 z-10">
+                            <div class="w-14 h-14 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-400 shadow-inner">
+                                <i class="fa-solid fa-shuffle text-xl"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">Load Balancer</span>
+                        </div>
+
+                        <!-- Target Server Racks Container -->
+                        <div id="servers-container" class="absolute right-8 top-0 bottom-0 left-[55%] flex flex-col justify-around py-4">
+                            <!-- Dynamically loaded servers render here -->
+                        </div>
+
+                        <!-- Animation Overlay Canvas (For rendering flowing packet particles) -->
+                        <canvas id="traffic-canvas" class="absolute inset-0 pointer-events-none w-full h-full z-20"></canvas>
+                    </div>
+
+                    <!-- Sandbox Legend / Info Footer -->
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center text-xs text-slate-500 border-t border-slate-800/80 pt-4 gap-2">
+                        <p><i class="fa-solid fa-circle-info mr-1 text-slate-400"></i><strong>Double click</strong> traffic buttons to flood the channel with packets!</p>
+                        <div class="flex gap-4">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span>Healthy</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500"></span>Overloaded</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500"></span>Crashed</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Zero Trust Security Lock Extension -->
+            <div class="glass-panel rounded-3xl p-6 border border-slate-800">
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="w-16 h-16 shrink-0 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-center justify-center text-rose-400 text-2xl shadow-[0_0_15px_rgba(244,63,94,0.1)]">
+                        <i id="lock-icon" class="fa-solid fa-lock"></i>
+                    </div>
+                    <div class="flex-grow space-y-1">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-display font-bold text-lg text-slate-200">Zero Trust Security Protocols</h3>
+                            <span id="shield-status" class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">Shields Offline</span>
+                        </div>
+                        <p class="text-sm text-slate-400">Turn on strict security rules to auto-check packet identities. This adds slightly more work but protects against crashes!</p>
+                    </div>
+                    <div class="shrink-0">
+                        <button onclick="toggleZeroTrust()" id="btn-security" class="px-5 py-3 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition-all duration-300">
+                            Enable Zero Trust Authentication
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT 2: GAMIFIED QUIZ -->
+        <div id="section-quiz" class="space-y-6 hidden">
+            
+            <!-- Quiz Entry/Start Screen -->
+            <div id="quiz-entry" class="glass-panel rounded-3xl p-8 max-w-2xl mx-auto text-center space-y-6">
+                <div class="w-20 h-20 mx-auto bg-gradient-to-tr from-sky-400 to-indigo-500 rounded-3xl flex items-center justify-center text-slate-900 text-3xl shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h2 class="font-display text-3xl font-extrabold text-slate-100">Enterprise Network Exam</h2>
+                    <p class="text-sm text-slate-400 mt-2 max-w-md mx-auto">
+                        Prove your knowledge! Answer 10 interactive questions on Akbar's slides to earn your Certificate of Professional Network Architecture.
+                    </p>
+                </div>
+
+                <!-- Score multiplier settings -->
+                <div class="bg-slate-950/40 border border-slate-800 p-4 rounded-2xl max-w-md mx-auto space-y-4">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-slate-400">Enter Your Full Name:</span>
+                        <span class="text-[10px] font-bold text-indigo-400 uppercase">For Certificate</span>
+                    </div>
+                    <input id="candidate-name" type="text" placeholder="e.g. Akbar Ahmedjonov" class="w-full px-4 py-3 rounded-xl glass-input text-center text-lg font-bold">
+                </div>
+
+                <button onclick="startQuiz()" class="px-8 py-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 rounded-2xl font-bold text-slate-950 transition-all duration-300 transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-orange-500/20 w-full max-w-xs">
+                    Start Exam <i class="fa-solid fa-play ml-2"></i>
+                </button>
+            </div>
+
+            <!-- Quiz Play Field -->
+            <div id="quiz-play" class="hidden max-w-3xl mx-auto space-y-6">
+                <!-- Progress HUD -->
+                <div class="glass-panel rounded-2xl p-4 flex justify-between items-center text-sm border border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400">Progress:</span>
+                        <strong id="quiz-progress-text" class="text-orange-400">1 / 10</strong>
+                    </div>
+                    <div class="w-1/2 bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                        <div id="quiz-progress-bar" class="bg-gradient-to-r from-orange-500 to-amber-400 h-full transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400">Score:</span>
+                        <strong id="quiz-score-val" class="text-sky-400">0 pts</strong>
+                    </div>
+                </div>
+
+                <!-- Main Card (Question and Answers) -->
+                <div class="glass-panel rounded-3xl p-8 space-y-6 relative overflow-hidden">
+                    <!-- Glowing ambient corner border -->
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 blur-3xl rounded-full"></div>
+                    
+                    <div>
+                        <span id="question-category" class="text-xs font-bold uppercase tracking-widest text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full">
+                            Category Title
+                        </span>
+                        <h3 id="question-text" class="font-display text-2xl font-bold text-slate-100 mt-4 leading-snug">
+                            Question payload placeholder?
+                        </h3>
+                    </div>
+
+                    <!-- Answers Options List -->
+                    <div id="answers-container" class="grid grid-cols-1 gap-3 pt-2">
+                        <!-- Dynamic generated buttons go here -->
+                    </div>
+                </div>
+
+                <!-- Explanation / feedback slide-in overlay -->
+                <div id="feedback-explanation" class="hidden glass-panel rounded-3xl p-6 border-l-4 border-emerald-500 shadow-lg space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2 text-emerald-400 font-bold">
+                            <i id="feedback-icon" class="fa-solid fa-circle-check text-xl"></i>
+                            <span id="feedback-title">Correct!</span>
+                        </div>
+                        <button onclick="nextQuestion()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-xl text-sm font-bold transition-all">
+                            Next Question <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <p id="explanation-text" class="text-sm md:text-base text-slate-300">
+                        Detailed explanation of why this concept matters based on Akbar's slides.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quiz Scoreboard / Finish Screen -->
+            <div id="quiz-results" class="hidden glass-panel rounded-3xl p-8 max-w-2xl mx-auto text-center space-y-8">
+                <div>
+                    <div class="w-24 h-24 mx-auto bg-emerald-500/10 border border-emerald-500/30 rounded-full flex items-center justify-center text-emerald-400 text-5xl animate-bounce mb-4">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h2 class="font-display text-3xl font-extrabold text-slate-100">Exam Completed!</h2>
+                    <p class="text-sm text-slate-400 mt-2">Congratulations <strong id="student-name-result" class="text-slate-200">Architect</strong>, you successfully submitted your assessment.</p>
+                </div>
+
+                <!-- Final Grade Stats -->
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto bg-slate-950/50 rounded-2xl p-4 border border-slate-800">
+                    <div>
+                        <p class="text-[10px] text-slate-500 uppercase font-bold">Accuracy</p>
+                        <p id="result-pct" class="text-2xl font-bold text-sky-400 mt-1">100%</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-500 uppercase font-bold">Correct</p>
+                        <p id="result-correct" class="text-2xl font-bold text-emerald-400 mt-1">10 / 10</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-500 uppercase font-bold">Score</p>
+                        <p id="result-score" class="text-2xl font-bold text-orange-400 mt-1">1000 pts</p>
+                    </div>
+                </div>
+
+                <!-- Action Button Cluster -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button onclick="showCertificate()" class="w-full sm:w-auto px-6 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 rounded-xl font-bold text-slate-950 transition-all shadow-lg shadow-emerald-500/10">
+                        <i class="fa-solid fa-file-pdf mr-2"></i>Generate Certificate
+                    </button>
+                    <button onclick="restartQuiz()" class="w-full sm:w-auto px-6 py-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-xl font-bold transition-all">
+                        <i class="fa-solid fa-rotate-left mr-2"></i>Retake Quiz
+                    </button>
+                </div>
+            </div>
+
+            <!-- Certificate Screen Overlay (Modal style or flat presentation card) -->
+            <div id="quiz-certificate-pane" class="hidden glass-panel rounded-3xl p-8 max-w-4xl mx-auto border-4 border-double border-amber-500/50 shadow-2xl relative overflow-hidden bg-slate-900/90 text-center space-y-6">
+                <!-- Ribbon overlay -->
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-amber-500/10 rotate-45 pointer-events-none"></div>
+                
+                <div class="border-2 border-dashed border-amber-500/20 p-8 rounded-2xl relative space-y-6">
+                    
+                    <!-- Decorative Crest -->
+                    <div class="mx-auto w-20 h-20 border-2 border-amber-500/40 rounded-full flex items-center justify-center relative">
+                        <!-- Tiny SVG Emblem inside stamp crest -->
+                        <svg viewBox="0 0 100 100" class="w-12 h-12 fill-amber-500">
+                            <polygon points="50,90 10,40 90,40" />
+                            <polygon points="10,40 15,10 40,35" />
+                            <polygon points="90,40 85,10 60,35" />
+                        </svg>
+                        <span class="absolute inset-0 border border-transparent rounded-full border-dashed animate-spin border-amber-500/10" style="animation-duration: 20s;"></span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h4 class="font-display text-xs font-black uppercase tracking-[0.3em] text-amber-500">Certificate of Completion</h4>
+                        <h1 class="font-display text-3xl font-extrabold text-slate-100">Enterprise Architect Apprentice</h1>
+                        <p class="text-xs text-slate-400 uppercase tracking-widest mt-2">Awarded with High Distinction to</p>
+                    </div>
+
+                    <div>
+                        <h2 id="cert-recipient" class="font-display text-4xl font-black text-amber-400 tracking-wide underline decoration-dotted decoration-amber-500/40 py-2">
+                            Akbar Ahmedjonov
+                        </h2>
+                    </div>
+
+                    <p class="max-w-md mx-auto text-sm text-slate-400">
+                        Successfully mastered the fundamentals of network design, software scaling methodologies, and implementation of strict micro-segmentation architectures, achieving a perfect execution grade.
+                    </p>
+
+                    <!-- Double Signatures section -->
+                    <div class="grid grid-cols-2 gap-8 pt-8 max-w-xl mx-auto border-t border-slate-800">
+                        <div class="flex flex-col items-center">
+                            <!-- Digital Signature Line 1 -->
+                            <p class="font-display text-lg italic text-sky-400">Akbar Ahmedjonov</p>
+                            <p class="text-[10px] text-slate-500 uppercase tracking-wider mt-1 border-t border-slate-800/80 pt-1 w-full text-center">Systems Lead Instructor</p>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <!-- Digital Signature Line 2 -->
+                            <div class="flex items-center gap-1">
+                                <span class="font-display text-lg italic text-orange-400">Smart Fox IT</span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 uppercase tracking-wider mt-1 border-t border-slate-800/80 pt-1 w-full text-center">System Administrator</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Print button trigger -->
+                <div class="flex justify-center gap-4">
+                    <button onclick="window.print()" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 rounded-xl text-slate-950 text-sm font-bold transition-all shadow-lg shadow-amber-500/10">
+                        <i class="fa-solid fa-print mr-2"></i>Print Certificate
+                    </button>
+                    <button onclick="backToResults()" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-xl text-sm font-bold transition-all">
+                        Back to Scores
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Web Audio API Retro Sound Effects Engine -->
+    <script>
+        // Web Audio API Sound generator
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            // Prevent initialization issues if browser blocks audio
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'tap') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime); // A4 note
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); // E5
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16); // G5
+                osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.24); // C6
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.45);
+            } else if (type === 'fail') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+                osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.35); // Divebomb pitch
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.35);
+            } else if (type === 'fanfare') {
+                // Full victory retro chords
+                const chords = [523.25, 659.25, 783.99, 1046.50];
+                chords.forEach((freq, idx) => {
+                    const osc_v = audioCtx.createOscillator();
+                    const gain_v = audioCtx.createGain();
+                    osc_v.connect(gain_v);
+                    gain_v.connect(audioCtx.destination);
+                    osc_v.type = 'sine';
+                    osc_v.frequency.setValueAtTime(freq, audioCtx.currentTime + (idx * 0.1));
+                    gain_v.gain.setValueAtTime(0.1, audioCtx.currentTime + (idx * 0.1));
+                    gain_v.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+                    osc_v.start(audioCtx.currentTime + (idx * 0.1));
+                    osc_v.stop(audioCtx.currentTime + 0.8);
+                });
+            } else if (type === 'security') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime); // high chime
+                osc.frequency.linearRampToValueAtTime(1760, audioCtx.currentTime + 0.15);
+                gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            }
+        }
+    </script>
+
+    <!-- App Mechanics & Script Controls -->
+    <script>
+        // System variables
+        let scalingType = 'vertical';
+        let verticalPowerLevel = 1;
+        let horizontalNodes = 1;
+        let trafficLoad = 'low'; // low, med, high
+        let isZeroTrustEnabled = false;
+
+        // Statistics Variables
+        let reqPerSecond = 0;
+        let cpuUtilization = 0;
+        let packetLossPct = 0;
+
+        // Particle System variables for canvas animation
+        const canvas = document.getElementById('traffic-canvas');
+        const ctx = canvas.getContext('2d');
+        let animationFrameId = null;
+        let packetsList = [];
+
+        // Tab State Switcher
+        function switchTab(tabId) {
+            playSound('tap');
+            const simTab = document.getElementById('section-simulation');
+            const quizTab = document.getElementById('section-quiz');
+            const btnSim = document.getElementById('btn-tab-sim');
+            const btnQuiz = document.getElementById('btn-tab-quiz');
+            const foxHelperText = document.getElementById('fox-dialog-text');
+
+            if (tabId === 'simulation') {
+                simTab.classList.remove('hidden');
+                quizTab.classList.add('hidden');
+                
+                btnSim.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 bg-sky-500/20 text-sky-300 border border-sky-500/30";
+                btnQuiz.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 bg-slate-800 text-slate-400 border border-transparent hover:border-slate-700 hover:text-white";
+                
+                foxHelperText.innerHTML = "You're viewing the real-time Traffic Simulator! Boost your server's RAM/CPU inside the Vertical setting or add cloned node instances using Horizontal mode to manage crash loads.";
+            } else {
+                simTab.classList.add('hidden');
+                quizTab.classList.remove('hidden');
+
+                btnQuiz.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 bg-orange-500/20 text-orange-300 border border-orange-500/30";
+                btnSim.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 bg-slate-800 text-slate-400 border border-transparent hover:border-slate-700 hover:text-white";
+
+                foxHelperText.innerHTML = "Get ready for the exam! Make sure you enter your name first so I can design your completion certificate properly.";
+            }
+        }
+
+        // Trigger Scaling Mode toggle
+        function setScalingType(type) {
+            playSound('tap');
+            scalingType = type;
+            const vertOpt = document.getElementById('opt-vert');
+            const horizOpt = document.getElementById('opt-horiz');
+            const vertControls = document.getElementById('vert-controls');
+            const horizControls = document.getElementById('horiz-controls');
+            const lbIcon = document.getElementById('sim-load-balancer');
+
+            if (type === 'vertical') {
+                vertOpt.className = "w-full text-left p-4 rounded-2xl border transition-all duration-300 flex items-start gap-3 bg-slate-800/60 border-orange-500/40 text-orange-200 shadow-[0_0_15px_rgba(249,115,22,0.05)]";
+                horizOpt.className = "w-full text-left p-4 rounded-2xl border transition-all duration-300 flex items-start gap-3 bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-400";
+                
+                vertControls.classList.remove('hidden');
+                horizControls.classList.add('hidden');
+                lbIcon.classList.add('opacity-20');
+                lbIcon.classList.remove('opacity-100');
+            } else {
+                horizOpt.className = "w-full text-left p-4 rounded-2xl border transition-all duration-300 flex items-start gap-3 bg-slate-800/60 border-sky-500/40 text-sky-200 shadow-[0_0_15px_rgba(14,165,233,0.05)]";
+                vertOpt.className = "w-full text-left p-4 rounded-2xl border transition-all duration-300 flex items-start gap-3 bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-400";
+
+                horizControls.classList.remove('hidden');
+                vertControls.classList.add('hidden');
+                lbIcon.classList.remove('opacity-20');
+                lbIcon.classList.add('opacity-100');
+            }
+            rebuildServers();
+            recalculateMetrics();
+        }
+
+        // Slider handovers
+        function handleVerticalSlider(val) {
+            verticalPowerLevel = parseInt(val);
+            const vertValSpan = document.getElementById('vert-power-val');
+            
+            if (verticalPowerLevel === 1) {
+                vertValSpan.innerText = "Normal (Single Server)";
+                vertValSpan.className = "font-bold text-orange-400";
+            } else if (verticalPowerLevel === 2) {
+                vertValSpan.innerText = "Upgraded CPU (+12k cores)";
+                vertValSpan.className = "font-bold text-amber-400";
+            } else if (verticalPowerLevel === 3) {
+                vertValSpan.innerText = "Upgraded RAM (+24k GB)";
+                vertValSpan.className = "font-bold text-yellow-400";
+            } else if (verticalPowerLevel === 4) {
+                vertValSpan.innerText = "MAX Upgrade (Mega Rack)";
+                vertValSpan.className = "font-bold text-emerald-400";
+            }
+            playSound('tap');
+            rebuildServers();
+            recalculateMetrics();
+        }
+
+        function handleHorizontalSlider(val) {
+            horizontalNodes = parseInt(val);
+            const horizValSpan = document.getElementById('horiz-node-val');
+            horizValSpan.innerText = horizontalNodes + (horizontalNodes === 1 ? " Server" : " Servers");
+            playSound('tap');
+            rebuildServers();
+            recalculateMetrics();
+        }
+
+        // Toggle Zero Trust
+        function toggleZeroTrust() {
+            playSound('security');
+            isZeroTrustEnabled = !isZeroTrustEnabled;
+            const btnSec = document.getElementById('btn-security');
+            const shieldStatus = document.getElementById('shield-status');
+            const lockIcon = document.getElementById('lock-icon');
+
+            if (isZeroTrustEnabled) {
+                btnSec.innerHTML = `<i class="fa-solid fa-shield-halved mr-1.5 text-emerald-400"></i> Zero Trust Protection Online`;
+                btnSec.className = "px-5 py-3 rounded-xl text-sm font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition-all duration-300";
+                shieldStatus.innerText = "Shields Active";
+                shieldStatus.className = "px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                lockIcon.className = "fa-solid fa-lock-open text-emerald-400 animate-pulse";
+            } else {
+                btnSec.innerHTML = `Enable Zero Trust Authentication`;
+                btnSec.className = "px-5 py-3 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition-all duration-300";
+                shieldStatus.innerText = "Shields Offline";
+                shieldStatus.className = "px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-rose-500/20 text-rose-400 border border-rose-500/30";
+                lockIcon.className = "fa-solid fa-lock text-rose-400";
+            }
+            recalculateMetrics();
+        }
+
+        // Trigger Simulated Traffic Packets
+        function triggerTraffic(load) {
+            trafficLoad = load;
+            playSound('tap');
+            
+            // Adjust visualization buttons visual cue
+            const btns = document.querySelectorAll('.btn-traffic');
+            btns.forEach(b => {
+                b.classList.remove('scale-105', 'border-opacity-100', 'bg-opacity-40');
+            });
+            event.currentTarget.classList.add('scale-105', 'border-opacity-100', 'bg-opacity-40');
+
+            recalculateMetrics();
+            spawnVisualPackets();
+        }
+
+        // Core visual server model builder inside canvas area
+        function rebuildServers() {
+            const container = document.getElementById('servers-container');
+            container.innerHTML = ''; // wipe template
+
+            if (scalingType === 'vertical') {
+                // Single Server Rack built to scale size
+                let width = "w-32";
+                let height = "h-24";
+                let serverColor = "border-orange-500/40 text-orange-400 bg-orange-500/10";
+                let statusLabel = "Standard Box";
+
+                if (verticalPowerLevel === 2) {
+                    width = "w-40";
+                    height = "h-28";
+                    serverColor = "border-amber-500/50 text-amber-400 bg-amber-500/15";
+                    statusLabel = "Super CPU +12k Cores";
+                } else if (verticalPowerLevel === 3) {
+                    width = "w-48";
+                    height = "h-36";
+                    serverColor = "border-yellow-500/60 text-yellow-400 bg-yellow-500/20";
+                    statusLabel = "Super RAM +24k GB";
+                } else if (verticalPowerLevel === 4) {
+                    width = "w-56";
+                    height = "h-44";
+                    serverColor = "border-emerald-500/80 text-emerald-300 bg-emerald-500/30 shadow-[0_0_30px_rgba(16,185,129,0.15)]";
+                    statusLabel = "CRITICAL WORKLOADS [SCALED UP]";
+                }
+
+                container.innerHTML = `
+                    <div class="flex flex-col items-center">
+                        <div class="flex flex-col justify-between p-4 rounded-2xl border ${serverColor} ${width} ${height} transition-all duration-500 relative shadow-lg">
+                            <div class="flex justify-between items-start">
+                                <i class="fa-solid fa-server text-xl"></i>
+                                <span class="text-[9px] font-bold bg-slate-900/80 px-2 py-0.5 rounded uppercase tracking-wider">${statusLabel}</span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="w-full bg-slate-950/60 h-1.5 rounded-full overflow-hidden">
+                                    <div id="sub-cpu-bar-0" class="bg-gradient-to-r from-emerald-500 to-amber-500 h-full transition-all duration-300" style="width: 10%;"></div>
+                                </div>
+                                <div class="flex justify-between text-[8px] text-slate-400">
+                                    <span>RAM Utility</span>
+                                    <span id="sub-cpu-text-0">10%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Horizontal scaling outputs multiple server instances (nodes)
+                for (let i = 0; i < horizontalNodes; i++) {
+                    container.innerHTML += `
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-sky-400 font-bold">Node ${i+1}</span>
+                            <div class="flex flex-col justify-between p-3 rounded-xl border border-sky-500/30 text-sky-400 bg-sky-500/10 w-44 h-20 transition-all duration-500 relative shadow-md">
+                                <div class="flex justify-between items-start">
+                                    <i class="fa-solid fa-network-wired text-sm"></i>
+                                    <span class="text-[8px] font-bold bg-slate-900/80 px-1.5 py-0.5 rounded uppercase">Active Cluster</span>
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="w-full bg-slate-950/60 h-1 rounded-full overflow-hidden">
+                                        <div id="sub-cpu-bar-${i}" class="bg-sky-500 h-full transition-all duration-300" style="width: 10%;"></div>
+                                    </div>
+                                    <div class="flex justify-between text-[7px] text-slate-400">
+                                        <span>Util</span>
+                                        <span id="sub-cpu-text-${i}">10%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Live stats logic loop
+        function recalculateMetrics() {
+            // Base request rate configurations
+            if (trafficLoad === 'low') {
+                reqPerSecond = Math.floor(Math.random() * 15) + 10;
+            } else if (trafficLoad === 'med') {
+                reqPerSecond = Math.floor(Math.random() * 80) + 150;
+            } else if (trafficLoad === 'high') {
+                reqPerSecond = Math.floor(Math.random() * 200) + 750;
+            }
+
+            // Determine capacity ceiling based on architectural selection
+            let totalCapacity = 100; // baseline
+            if (scalingType === 'vertical') {
+                totalCapacity = 100 * verticalPowerLevel;
+            } else {
+                totalCapacity = 100 * horizontalNodes;
+            }
+
+            // Zero Trust alters security capacity processing limits
+            if (isZeroTrustEnabled) {
+                totalCapacity = totalCapacity * 0.95; // authentication overhead
+            }
+
+            // Calculate operational system values
+            cpuUtilization = Math.round((reqPerSecond / totalCapacity) * 100);
+            
+            if (cpuUtilization > 100) {
+                packetLossPct = Math.round((cpuUtilization - 100) * 0.6);
+                cpuUtilization = 100;
+            } else {
+                packetLossPct = 0;
+            }
+
+            // Apply Zero trust crash shield protection
+            if (isZeroTrustEnabled && packetLossPct > 0) {
+                // drops actual failure packet index rates by auto segmenting bad traffic threads
+                packetLossPct = Math.round(packetLossPct * 0.25);
+            }
+
+            // Update UI elements
+            document.getElementById('stat-requests').innerText = reqPerSecond + " req/s";
+            
+            const cpuEl = document.getElementById('stat-cpu');
+            cpuEl.innerText = cpuUtilization + "%";
+            if (cpuUtilization > 85) {
+                cpuEl.className = "text-lg font-bold font-display text-rose-400";
+            } else if (cpuUtilization > 50) {
+                cpuEl.className = "text-lg font-bold font-display text-amber-400";
+            } else {
+                cpuEl.className = "text-lg font-bold font-display text-emerald-400";
+            }
+
+            const lossEl = document.getElementById('stat-loss');
+            lossEl.innerText = packetLossPct + "%";
+            if (packetLossPct > 20) {
+                lossEl.className = "text-lg font-bold font-display text-rose-500 animate-pulse";
+            } else if (packetLossPct > 0) {
+                lossEl.className = "text-lg font-bold font-display text-amber-400";
+            } else {
+                lossEl.className = "text-lg font-bold font-display text-emerald-400";
+            }
+
+            // Status Indicator color shifts
+            const statusInd = document.getElementById('server-status-indicator');
+            if (packetLossPct > 40) {
+                statusInd.innerText = "System Crashed!";
+                statusInd.className = "text-rose-500 font-black animate-ping";
+            } else if (packetLossPct > 0) {
+                statusInd.innerText = "Overloaded";
+                statusInd.className = "text-amber-400 font-semibold";
+            } else {
+                statusInd.innerText = "Healthy";
+                statusInd.className = "text-emerald-400 font-semibold";
+            }
+
+            // Individual node bars renderer update
+            const loopMax = (scalingType === 'vertical') ? 1 : horizontalNodes;
+            for (let index = 0; index < loopMax; index++) {
+                const barEl = document.getElementById(`sub-cpu-bar-${index}`);
+                const textEl = document.getElementById(`sub-cpu-text-${index}`);
+                
+                if (barEl && textEl) {
+                    let nodeUtil = Math.min(100, Math.round(cpuUtilization / (scalingType === 'vertical' ? 1 : 0.9)));
+                    barEl.style.width = nodeUtil + "%";
+                    textEl.innerText = nodeUtil + "%";
+
+                    // dynamically adjust bar background coloring
+                    if (nodeUtil > 85) {
+                        barEl.className = "bg-rose-500 h-full transition-all duration-300";
+                    } else if (nodeUtil > 50) {
+                        barEl.className = "bg-amber-400 h-full transition-all duration-300";
+                    } else {
+                        barEl.className = "bg-emerald-500 h-full transition-all duration-300";
+                    }
+                }
+            }
+        }
+
+        // Particle Physics setup for canvas packet animation
+        function initCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+
+        window.addEventListener('resize', initCanvas);
+
+        function spawnVisualPackets() {
+            // Determine active spawning threshold
+            let spawnCount = 10;
+            if (trafficLoad === 'med') spawnCount = 35;
+            if (trafficLoad === 'high') spawnCount = 80;
+
+            const rect = canvas.getBoundingClientRect();
+            const sourceY = canvas.height / 2;
+
+            for (let i = 0; i < spawnCount; i++) {
+                // Target selection
+                let targetY = canvas.height / 2;
+                let targetNodeIdx = 0;
+
+                if (scalingType === 'horizontal') {
+                    // split targets dynamically across load balanced cluster positions
+                    targetNodeIdx = Math.floor(Math.random() * horizontalNodes);
+                    // estimate coordinate math mapping
+                    const clusterSpacing = canvas.height / (horizontalNodes + 1);
+                    targetY = clusterSpacing * (targetNodeIdx + 1);
+                } else {
+                    targetY = canvas.height / 2;
+                }
+
+                // determine random speed vectors
+                const speed = 1.5 + Math.random() * 3.5;
+                packetsList.push({
+                    x: 60, // near client gate
+                    y: sourceY + (Math.random() * 20 - 10),
+                    targetX: canvas.width - 150,
+                    targetY: targetY,
+                    speed: speed,
+                    color: isZeroTrustEnabled ? '#10b981' : '#38bdf8', // Emerald if safe / Sky if default
+                    size: 3 + Math.random() * 3,
+                    alpha: 1,
+                    type: Math.random() > 0.9 ? 'malicious' : 'normal'
+                });
+            }
+        }
+
+        function drawLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Redraw active pathways
+            packetsList.forEach((p, idx) => {
+                // Movement vector calculation
+                const dx = p.targetX - p.x;
+                const dy = p.targetY - p.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance > p.speed) {
+                    p.x += (dx / distance) * p.speed;
+                    p.y += (dy / distance) * p.speed;
+                } else {
+                    // Reach target, trigger flash animation on server
+                    packetsList.splice(idx, 1);
+                    return;
+                }
+
+                // Draw Particle Glow
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                if (p.type === 'malicious' && !isZeroTrustEnabled) {
+                    ctx.fillStyle = '#f43f5e'; // red threat
+                } else {
+                    ctx.fillStyle = p.color;
+                }
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = ctx.fillStyle;
+                ctx.fill();
+                ctx.restore();
+            });
+
+            animationFrameId = requestAnimationFrame(drawLoop);
+        }
+
+        // Auto spawn packet threads on interval loop
+        setInterval(() => {
+            if (document.getElementById('section-simulation').classList.contains('hidden')) return;
+            spawnVisualPackets();
+        }, 1200);
+
+        function resetSimulator() {
+            playSound('tap');
+            scalingType = 'vertical';
+            verticalPowerLevel = 1;
+            horizontalNodes = 1;
+            trafficLoad = 'low';
+            isZeroTrustEnabled = false;
+
+            // reset controls directly
+            document.getElementById('vert-power-slider').value = 1;
+            document.getElementById('horiz-node-slider').value = 1;
+
+            setScalingType('vertical');
+            toggleZeroTrust(); // turn off security by force
+            isZeroTrustEnabled = false; // hard overwrite
+            triggerTraffic('low');
+            rebuildServers();
+        }
+
+        // Initialize Sandbox on Load
+        window.onload = function() {
+            initCanvas();
+            rebuildServers();
+            recalculateMetrics();
+            drawLoop();
+        }
+    </script>
+
+
+    <!-- QUIZ MECHANICS ENGINE -->
+    <script>
+        // High-Quality Gamified 7th Grade Quiz Data Array
+        const quizDatabase = [
+            {
+                category: "Introduction to Networks",
+                question: "What is 'Network Scalability' in simple terms?",
+                options: [
+                    "A rule that blocks your computer from going online",
+                    "Adding hardware and space so the system doesn't slow down as more users join",
+                    "Making your computer keyboard lights flash in different colors",
+                    "Hiring a computer repair technician to clean your router"
+                ],
+                answer: 1,
+                explanation: "Network scalability is all about adding power or clones to your system so that when hundreds of new players log in, everything stays fast!"
+            },
+            {
+                category: "Scalability Choices",
+                question: "If Vertical Scaling is upgrading your Single Server, which real-world analogy fits it best?",
+                options: [
+                    "Trading in your small food delivery van for a massive Semi-Truck",
+                    "Hiring an army of five more drivers with identical mini-vans",
+                    "Painting your delivery truck bright orange so it looks faster",
+                    "Taking a different road to avoid traffic lights entirely"
+                ],
+                answer: 0,
+                explanation: "Vertical Scaling is like getting a bigger truck. It's still just one vehicle, but it has a larger engine (CPU) and a much bigger storage hold!"
+            },
+            {
+                category: "Hardware Limits",
+                question: "What is the main danger or disadvantage of Vertical Scaling?",
+                options: [
+                    "Your computer becomes too heavy to lift onto your desk",
+                    "It causes other servers to get jealous",
+                    "You will hit a physical upgrade ceiling where no better parts exist to buy",
+                    "It only works on computers manufactured before 2010"
+                ],
+                answer: 2,
+                explanation: "Every single computer case has an absolute limit. You can only buy a CPU or RAM that is currently invented, meaning you eventually hit a ceiling."
+            },
+            {
+                category: "Modern Architectures",
+                question: "What do tech experts call Horizontal Scaling in the industry?",
+                options: [
+                    "Leveling Up",
+                    "Scaling Out",
+                    "Scaling Down",
+                    "The Side-to-Side Shuffle"
+                ],
+                answer: 1,
+                explanation: "Horizontal Scaling is frequently called 'Scaling Out' because you expand outward, spreading the work across a dynamic network cluster."
+            },
+            {
+                category: "Traffic Management",
+                question: "In Horizontal Scaling, who acts as the 'Traffic Cop' guiding users to different servers?",
+                options: [
+                    "The Firewalls Guard",
+                    "The Load Balancer",
+                    "The Cloud Router",
+                    "The Network Cable"
+                ],
+                answer: 1,
+                explanation: "The Load Balancer acts like a traffic cop! It redirects incoming user packets to the quietest server, preventing any single machine from crashing."
+            },
+            {
+                category: "Reliability Rules",
+                question: "Why is Horizontal Scaling usually safer than Vertical Scaling?",
+                options: [
+                    "If your giant super-truck breaks down, your entire business stops. With many vans, you can keep delivering if one fails!",
+                    "Smaller servers are completely immune to physical dust and overheating",
+                    "It doesn't require any power cables to be plugged into the wall",
+                    "Cloned servers are invisible to professional hackers"
+                ],
+                answer: 0,
+                explanation: "If you have 10 small servers and one crashes, the other 9 keep working! This is called 'Fault Tolerance,' and it stops complete system blackouts."
+            },
+            {
+                category: "Cyber Security",
+                question: "What does a 'Zero Trust' network security architecture stand for?",
+                options: [
+                    "Assuming every user is a trusted friend and removing all passwords",
+                    "Never trust, always verify! Everyone must prove their identity at every single door.",
+                    "Having a security guard block everyone from using the internet",
+                    "Deleting all files so there is nothing left to steal"
+                ],
+                answer: 1,
+                explanation: "Zero Trust treats everyone as a stranger until they prove their ID. It prevents hackers from moving around freely if they crack one password."
+            },
+            {
+                category: "Cost Optimization",
+                question: "How does 'The Cloud' help startups save money when planning scalability?",
+                options: [
+                    "They allow you to print computer parts out of cardboard",
+                    "You rent digital servers only when you need them instead of buying expensive machinery",
+                    "They give away unlimited network hardware for free to students",
+                    "Cloud servers do not consume any electricity to operate"
+                ],
+                answer: 1,
+                explanation: "Renting cloud space on-demand (like AWS or Azure) is much cheaper because you only pay for what you actually use during high traffic spikes."
+            },
+            {
+                category: "Security Fences",
+                question: "What does 'Micro-segmentation' mean in network security?",
+                options: [
+                    "Cutting network cables into microscopic fibers",
+                    "Dividing the network into small isolated rooms so bug attacks can't spread",
+                    "Making your network security icons very small on your desktop",
+                    "A setting that turns off your internet every five minutes"
+                ],
+                answer: 1,
+                explanation: "Micro-segmentation is like having self-locking classroom doors. If a bad guy gets inside the main hallway, they are still locked out of the rooms!"
+            },
+            {
+                category: "Strategic Design",
+                question: "Which scaling method should Akbar recommend to a global game like Minecraft?",
+                options: [
+                    "Vertical Scaling (One supercomputer to run everything)",
+                    "Horizontal Scaling (Spinning up clusters of game servers worldwide)",
+                    "No scaling at all (Letting players take turns playing one by one)",
+                    "Running the game off a single standard school laptop"
+                ],
+                answer: 1,
+                explanation: "Horizontal Scaling is perfect for games! It lets you spin up a server locally for players in Uzbekistan, and another cluster for players in America!"
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let userQuizScore = 0;
+        let incorrectCount = 0;
+        let isAnswered = false;
+
+        function startQuiz() {
+            const nameInput = document.getElementById('candidate-name').value.trim();
+            if (!nameInput) {
+                // Shake effect or friendly dialog prompt instead of browser alerts
+                document.getElementById('fox-dialog-text').innerText = "Hey! Please type your name in the input box first so I can prepare your printable Network Architect Certificate!";
+                playSound('fail');
+                return;
+            }
+
+            playSound('tap');
+            document.getElementById('quiz-entry').classList.add('hidden');
+            document.getElementById('quiz-play').classList.remove('hidden');
+            
+            // Set first question
+            currentQuestionIdx = 0;
+            userQuizScore = 0;
+            incorrectCount = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            isAnswered = false;
+            const currentQ = quizDatabase[currentQuestionIdx];
+            
+            // Render basic header info
+            document.getElementById('question-category').innerText = currentQ.category;
+            document.getElementById('question-text').innerText = currentQ.question;
+            document.getElementById('quiz-progress-text').innerText = `${currentQuestionIdx + 1} / ${quizDatabase.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIdx + 1) / quizDatabase.length) * 100}%`;
+            document.getElementById('quiz-score-val').innerText = `${userQuizScore} pts`;
+
+            // Clear explanation container
+            document.getElementById('feedback-explanation').classList.add('hidden');
+
+            // Populate options buttons
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+
+            currentQ.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl glass-input border border-slate-800 hover:border-slate-700 hover:bg-slate-800/40 text-sm md:text-base font-semibold transition-all duration-200 flex items-center gap-3";
+                btn.onclick = () => selectAnswer(idx);
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-bold flex items-center justify-center border border-slate-700 shrink-0">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span class="text-slate-200 flex-grow">${opt}</span>
+                `;
+                answersContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(userIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentQ = quizDatabase[currentQuestionIdx];
+            const correctIdx = currentQ.answer;
+            const buttons = document.getElementById('answers-container').children;
+
+            const expBox = document.getElementById('feedback-explanation');
+            const expTitle = document.getElementById('feedback-title');
+            const expIcon = document.getElementById('feedback-icon');
+            const expText = document.getElementById('explanation-text');
+
+            if (userIndex === correctIdx) {
+                // Correct Answer mechanics
+                playSound('success');
+                userQuizScore += 100;
+                buttons[userIndex].className = "w-full text-left p-4 rounded-xl bg-emerald-500/10 border-emerald-500/50 text-emerald-200 text-sm md:text-base font-semibold transition-all flex items-center gap-3 shadow-[0_0_15px_rgba(16,185,129,0.1)]";
+                buttons[userIndex].querySelector('span').className = "w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-bold flex items-center justify-center shrink-0";
+                
+                expTitle.innerText = "Fantastic Work!";
+                expTitle.className = "text-emerald-400 font-bold";
+                expIcon.className = "fa-solid fa-circle-check text-emerald-400 text-xl";
+                expBox.className = "glass-panel rounded-3xl p-6 border-l-4 border-emerald-500 shadow-lg space-y-3";
+            } else {
+                // Incorrect Answer mechanics
+                playSound('fail');
+                incorrectCount++;
+                buttons[userIndex].className = "w-full text-left p-4 rounded-xl bg-rose-500/10 border-rose-500/50 text-rose-200 text-sm md:text-base font-semibold transition-all flex items-center gap-3";
+                buttons[userIndex].querySelector('span').className = "w-8 h-8 rounded-lg bg-rose-500 text-slate-950 font-bold flex items-center justify-center shrink-0";
+
+                // Highlight correct selection for learning clarity
+                buttons[correctIdx].className = "w-full text-left p-4 rounded-xl bg-emerald-500/10 border-emerald-500/50 text-emerald-200 text-sm md:text-base font-semibold transition-all flex items-center gap-3";
+                buttons[correctIdx].querySelector('span').className = "w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-bold flex items-center justify-center shrink-0";
+
+                expTitle.innerText = "Oops, Not Quite!";
+                expTitle.className = "text-rose-400 font-bold";
+                expIcon.className = "fa-solid fa-triangle-exclamation text-rose-400 text-xl";
+                expBox.className = "glass-panel rounded-3xl p-6 border-l-4 border-rose-500 shadow-lg space-y-3";
+            }
+
+            expText.innerText = currentQ.explanation;
+            expBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < quizDatabase.length) {
+                showQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            playSound('fanfare');
+            document.getElementById('quiz-play').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+
+            const total = quizDatabase.length;
+            const correct = total - incorrectCount;
+            const pct = Math.round((correct / total) * 100);
+
+            document.getElementById('student-name-result').innerText = document.getElementById('candidate-name').value;
+            document.getElementById('result-pct').innerText = pct + "%";
+            document.getElementById('result-correct').innerText = `${correct} / ${total}`;
+            document.getElementById('result-score').innerText = `${userQuizScore} pts`;
+        }
+
+        function restartQuiz() {
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-certificate-pane').classList.add('hidden');
+            document.getElementById('quiz-entry').classList.remove('hidden');
+        }
+
+        function showCertificate() {
+            playSound('tap');
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-certificate-pane').classList.remove('hidden');
+            document.getElementById('cert-recipient').innerText = document.getElementById('candidate-name').value;
+        }
+
+        function backToResults() {
+            playSound('tap');
+            document.getElementById('quiz-certificate-pane').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
